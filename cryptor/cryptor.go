@@ -510,67 +510,28 @@ func GenerateRsaKey(keySize int, priKeyFile, pubKeyFile string) error {
 
 // RsaEncrypt encrypt data with ras algorithm.
 func RsaEncrypt(data []byte, pubKeyFileName string) ([]byte, error) {
-	file, err := os.Open(pubKeyFileName)
+	buf, err := os.ReadFile(pubKeyFileName)
 	if err != nil {
 		return nil, err
 	}
-	fileInfo, err := file.Stat()
+	pubKey, err := ParseRSAPublicKeyPEM(buf)
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
-	buf := make([]byte, fileInfo.Size())
-
-	_, err = file.Read(buf)
-	if err != nil {
-		return nil, err
-	}
-
-	block, _ := pem.Decode(buf)
-
-	pubInterface, err := x509.ParsePKIXPublicKey(block.Bytes)
-	if err != nil {
-		return nil, err
-	}
-	pubKey := pubInterface.(*rsa.PublicKey)
-
-	cipherText, err := rsa.EncryptPKCS1v15(rand.Reader, pubKey, data)
-	if err != nil {
-		return nil, err
-	}
-	return cipherText, nil
+	return rsa.EncryptPKCS1v15(rand.Reader, pubKey, data)
 }
 
 // RsaDecrypt decrypt data with ras algorithm.
 func RsaDecrypt(data []byte, privateKeyFileName string) ([]byte, error) {
-	file, err := os.Open(privateKeyFileName)
+	buf, err := os.ReadFile(privateKeyFileName)
 	if err != nil {
 		return nil, err
 	}
-	fileInfo, err := file.Stat()
+	priKey, err := ParseRSAPrivateKeyPEM(buf)
 	if err != nil {
 		return nil, err
 	}
-	buf := make([]byte, fileInfo.Size())
-	defer file.Close()
-
-	_, err = file.Read(buf)
-	if err != nil {
-		return nil, err
-	}
-
-	block, _ := pem.Decode(buf)
-
-	priKey, err := x509.ParsePKCS1PrivateKey(block.Bytes)
-	if err != nil {
-		return nil, err
-	}
-
-	plainText, err := rsa.DecryptPKCS1v15(rand.Reader, priKey, data)
-	if err != nil {
-		return nil, err
-	}
-	return plainText, nil
+	return rsa.DecryptPKCS1v15(rand.Reader, priKey, data)
 }
 
 // GenerateRsaKeyPair create rsa private and public key.

@@ -81,7 +81,7 @@ func TestFailure(t *testing.T) {
 
 	modFile := fmt.Sprintf(`module constraintest
 
-go 1.18
+go 1.26.0
 
 replace github.com/tiyee/gokit => %s
 `, expModDir)

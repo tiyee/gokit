@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"crypto/rand"
 	"encoding/base64"
-	"github.com/tiyee/gokit/slice"
+	"slices"
 )
 
 func isOneOf[T comparable](want T, arr []T) bool {
-	return slice.OneOf(want, arr)
+	return slices.Contains(arr, want)
 }
 func generateAesKey(key []byte, size int) []byte {
 	genKey := make([]byte, size)

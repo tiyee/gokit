@@ -1,9 +1,10 @@
 package cryptor
 
 import (
-	"github.com/tiyee/gokit/internal/assert"
-	"os"
+	"path/filepath"
 	"testing"
+
+	"github.com/tiyee/gokit/internal/assert"
 )
 
 func TestE(t *testing.T) {
@@ -146,18 +147,20 @@ func TestDesOfbEncrypt(t *testing.T) {
 func TestRsaEncrypt(t *testing.T) {
 	t.Parallel()
 	as := assert.NewAssert(t, "TestRsaEncrypt")
-	err := GenerateRsaKey(4096, "rsa_private.pem", "rsa_public.pem")
+	dir := t.TempDir()
+	privateFile := filepath.Join(dir, "rsa_private.pem")
+	publicFile := filepath.Join(dir, "rsa_public.pem")
+	err := GenerateRsaKey(4096, privateFile, publicFile)
 	if err != nil {
-		t.FailNow()
+		t.Fatal(err)
 	}
-	defer func() {
-		os.Remove("rsa_private.pem")
-		os.Remove("rsa_public.pem")
-	}()
 	data := []byte("hello world")
-	encrypted, err := RsaEncrypt(data, "rsa_public.pem")
+	encrypted, err := RsaEncrypt(data, publicFile)
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	decrypted, err := RsaDecrypt(encrypted, "rsa_private.pem")
+	decrypted, err := RsaDecrypt(encrypted, privateFile)
 	assert.IsNil(as, err)
 	assert.Equal(as, string(data), string(decrypted))
 }

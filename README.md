@@ -13,7 +13,13 @@
 
 > go get -u github.com/tiyee/gokit
 
+## Scheduling
+
+Import `github.com/tiyee/gokit/schedule` and call `schedule.New()` to create an in-memory task scheduler. [Scheduling guide](schedule/README.md)
+
 ## Test
-> cd ${gokit_dir}
->  go test ./...
+
+```sh
+go test ./...
+```
 
