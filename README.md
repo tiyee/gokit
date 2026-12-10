@@ -50,6 +50,7 @@ func main() {
 | [encodes](encodes/) | 无填充的 Base32、Base64 编解码 |
 | [hashes](hashes/) | 计算字节或流的摘要，生成和校验 HMAC-SHA256 |
 | [cryptor](cryptor/) | AES-GCM 加解密、RSA-OAEP 加解密及 RSA PEM 密钥解析 |
+| [swt](swt/) | 用 HMAC-SHA256 签发和验证 v1 令牌，支持空载荷 |
 | [geo](geo/) | 地理距离计算、BD-09 到 GCJ-02 坐标转换 |
 | [schedule](schedule/README.md) | 在进程内立即、定时或按固定间隔运行任务 |
 | [aliyun/sms](aliyun/sms/) | 发送阿里云模板短信 |
@@ -57,6 +58,8 @@ func main() {
 | [qcloud/sms](qcloud/sms/) | 发送腾讯云模板短信，读取每个号码的发送状态 |
 
 从旧版本迁移时，`fn` 中的辅助函数改从根包导入，`hashlib` 的导入路径改为 `hashes`，`components/aliyun/` 下的客户端移到了 `aliyun/`。原 `components/scheduler` 已替换为 `schedule`，迁移调用时可对照新包的注册、取消和停止语义。[任务调度指南](schedule/README.md)
+
+`swt.New(payload)` 返回 `(string, error)`。签发与解析时，载荷的 `SignKey()` 都应从可信配置取得同一把非空密钥。`swt.Parse(token, payload)` 验证签名和协议版本后才会调用 `payload.Decode`。
 
 ## 本地验证
 
