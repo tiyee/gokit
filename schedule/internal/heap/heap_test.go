@@ -452,3 +452,12 @@ func TestPointerUpdateAndRelease(t *testing.T) {
 		}
 	}
 }
+
+func TestRemoveIfRestoresHeapOrder(t *testing.T) {
+	h := New(intLess)
+	h.Inserts(slices.Values([]int{1, 4, 2, 8, 5, 3, 2}))
+	h.RemoveIf(func(n int) bool { return n%2 != 0 })
+	if got, want := drainAll(h), []int{2, 2, 4, 8}; !slices.Equal(got, want) {
+		t.Errorf("Pop after RemoveIf = %v, want %v", got, want)
+	}
+}
